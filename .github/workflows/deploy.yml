@@ -21,9 +21,9 @@ jobs:
         with:
           host: ${{ secrets.ssh_host }}
           username: deploy
-          # Replace with `password: ${{ secrets.deploy_password }}` if this
-          # repository uses password auth instead of a deploy key.
-          key: ${{ secrets.ssh_key }}
+          # The deploy user is password-authenticated, like the Exam Seat Plan
+          # workflows. No SSH key is installed for it on the server.
+          password: ${{ secrets.deploy_password }}
           port: 22
           script_stop: true
           command_timeout: 20m
