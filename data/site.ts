@@ -4,8 +4,8 @@
 
 // Replace with your custom domain once it's set up. Until then, Vercel's
 // production URL (set automatically via VERCEL_PROJECT_PRODUCTION_URL) is
-// used in deployed builds; this fallback is only for local builds.
-const FALLBACK_URL = "https://icp-developers-community.vercel.app";
+// used in deployed builds; this fallback is used by the self-hosted deploy.
+const FALLBACK_URL = "https://dev.icp.edu.np";
 
 export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`

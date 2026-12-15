@@ -1,5 +1,13 @@
 services:
   app:
+    build:
+      context: .
+      args:
+        # Public hCaptcha site key; must be present at build time.
+        NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ${NEXT_PUBLIC_HCAPTCHA_SITE_KEY:-}
     image: ghcr.io/icpdevelopers/devcom:latest
     restart: unless-stopped
     env_file: .env
+    ports:
+      # Host nginx (dev.icp.edu.np) proxies to this loopback-only port.
+      - "127.0.0.1:3002:3000"

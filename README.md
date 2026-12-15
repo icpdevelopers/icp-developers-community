@@ -264,6 +264,70 @@ regenerated PNGs so Vercel builds don't need to run the script.
 
 ---
 
+## Deployment (self-hosted Docker)
+
+Served at **https://dev.icp.edu.np** from the VPS:
+
+```text
+browser → dev.icp.edu.np (host nginx, infra/nginx/conf.d/dev.icp.edu.np.conf)
+        → 127.0.0.1:3002 (dev-com container)
+```
+
+The host nginx vhost also routes `dev.icp.edu.np/attendance` to the separate
+attendance container on `127.0.0.1:3001`.
+
+### Server layout
+
+```text
+/var/www/apps/dev-com/        this repository (clone)
+/var/www/apps/dev-com/.env    server-only values, never committed
+/var/www/infra/nginx/conf.d/dev.icp.edu.np.conf
+```
+
+### First-time setup
+
+```bash
+sudo mkdir -p /var/www/apps/dev-com
+sudo chown deploy:deploy /var/www/apps/dev-com
+
+git clone https://github.com/icpdevelopers/icp-developers-community.git \
+  /var/www/apps/dev-com
+cd /var/www/apps/dev-com
+cp .env.example .env
+chmod 600 .env      # fill in RESEND_API_KEY, HCAPTCHA_SECRET_KEY,
+                    # NEXT_PUBLIC_HCAPTCHA_SITE_KEY, and the optional values
+
+docker compose build
+docker compose up -d
+```
+
+Then install the vhost:
+
+```bash
+sudo cp deploy/nginx/dev.icp.edu.np.conf \
+  /var/www/infra/nginx/conf.d/dev.icp.edu.np.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+TLS is not assumed; add a Certbot certificate for `dev.icp.edu.np`
+separately if HTTPS is required.
+
+### Deploys
+
+`.github/workflows/deploy.yml` runs on push to `main`: it pulls
+`/var/www/apps/dev-com`, checks that `.env` exists, runs
+`docker compose build && docker compose up -d`, and waits for
+`http://127.0.0.1:3002/`.
+
+Repository secrets: `ssh_host`, `ssh_key` (or switch the workflow to
+`deploy_password`).
+
+`NEXT_PUBLIC_HCAPTCHA_SITE_KEY` is a **build** arg — it is compiled into the
+client bundle, so change it in `.env` and rebuild; a container restart alone
+will not pick it up.
+
+---
+
 ## Deployment (Vercel)
 
 The site is set up for one-click Vercel deploys.

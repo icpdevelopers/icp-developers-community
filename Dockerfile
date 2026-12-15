@@ -12,9 +12,10 @@ RUN corepack enable && corepack prepare pnpm@latest --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# If you have NEXT_PUBLIC_* vars, uncomment and pass them at build time:
-# ARG NEXT_PUBLIC_SOME_VAR
-# ENV NEXT_PUBLIC_SOME_VAR=$NEXT_PUBLIC_SOME_VAR
+# Public hCaptcha site key. NEXT_PUBLIC_* vars are compiled into the client
+# bundle at build time, so this must be a build arg, not just a runtime env.
+ARG NEXT_PUBLIC_HCAPTCHA_SITE_KEY
+ENV NEXT_PUBLIC_HCAPTCHA_SITE_KEY=$NEXT_PUBLIC_HCAPTCHA_SITE_KEY
 
 RUN pnpm build
 
